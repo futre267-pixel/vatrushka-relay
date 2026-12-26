@@ -1,5 +1,3 @@
-// Простой релей-сервер: пересылает все сообщения всем подключённым клиентам.
-// Протокол: тот же, что ждёт игра (голый MQTT 3.1.1 поверх WebSocket, подписка на всё, publish всем подписчикам по теме).
 const { WebSocketServer } = require('ws');
 const PORT = process.env.PORT || 10000;
 const wss = new WebSocketServer({ port: PORT, perMessageDeflate: false });
@@ -17,7 +15,7 @@ function writeVarInt(n) {
 }
 function packet(type, head, body = Buffer.alloc(0)) {
   const len = writeVarInt(head.length + body.length);
-  return Buffer.concat([Buffer.from([type, ...len, ...head]), body]);
+  return Buffer.concat([Buffer.from([type << 4, ...len, ...head]), body]);
 }
 function str(s) {
   const b = Buffer.from(s, 'utf8');
